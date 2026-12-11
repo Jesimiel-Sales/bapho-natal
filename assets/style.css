@@ -219,6 +219,23 @@ main { padding: 0 16px 60px; }
 .page-head .dek { margin: 10px 0 0; font-weight: 700; font-size: 17px; color: var(--muted); max-width: 760px; }
 .pg { position: absolute; right: 0; top: 0; font-family: var(--hand); color: var(--pink); font-size: 18px; transform: rotate(6deg); }
 
+/* ---------------- edição extra */
+.extra .page-head h2 .a, .extra .page-head .dek .a { color: var(--pink); }
+.extra .page-head h2 .b, .extra .page-head .dek .b { color: var(--blue); }
+.ex-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin: 4px 0 18px; }
+.ex-stats:empty { display: none; }
+.ex-stat { background: var(--yellow); padding: 12px 14px 14px; text-align: center; box-shadow: 5px 5px 0 var(--ink); transform: rotate(-2deg); }
+.ex-stat:nth-child(2) { background: #fff; border: 3px solid var(--ink); transform: rotate(1.5deg); }
+.ex-stat:nth-child(3) { background: #BDF2FF; transform: rotate(-1deg); }
+.ex-stat small { display: block; font-weight: 900; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 4px; }
+.ex-stat b { font-family: var(--mast); font-weight: 400; font-size: clamp(24px, 3.2vw, 34px); line-height: 1.1; display: inline-flex; gap: 8px; align-items: baseline; }
+.ex-stat b i { font-style: normal; font-size: .6em; }
+.ex-stat .a { color: var(--pink); }
+.ex-stat .b { color: var(--blue); }
+.extra .big-quote { margin: 0 0 14px; min-height: 0; }
+.ex-fine { margin: 14px 0 0; color: var(--muted); font-size: 13px; font-weight: 700; }
+.ex-fine:empty { display: none; }
+
 /* ---------------- polaroids dos rounds */
 .rounds { display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 30px 22px; padding: 10px 4px 4px; }
 .round {
@@ -398,7 +415,7 @@ table.totals { width: 100%; border-collapse: collapse; font-variant-numeric: tab
   .xray-names, .tape-row { grid-template-columns: 1fr 104px 1fr; gap: 8px; }
   .tape-row .label { font-size: 12px; }
   .half b { font-size: 17px; }
-  .postits, .opts { grid-template-columns: 1fr; }
+  .postits, .opts, .ex-stats { grid-template-columns: 1fr; }
   .score { width: 150px; height: 150px; }
   .score .digits { font-size: 40px; }
   .score-wrap { left: 72%; top: 21%; }
