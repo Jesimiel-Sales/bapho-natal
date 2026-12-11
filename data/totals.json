@@ -480,7 +480,20 @@
      "spotify_daily": 6297321
     }
    }
+  },
+  {
+   "date": "2026-12-11",
+   "songs": {
+    "mariah": {
+     "spotify_total": 2685716869,
+     "spotify_daily": 5637025
+    },
+    "wham": {
+     "spotify_total": 2404189546,
+     "spotify_daily": 6094897
+    }
+   }
   }
  ],
- "updated": "2026-12-10T05:06:47+00:00"
+ "updated": "2026-12-11T07:11:20+00:00"
 }
