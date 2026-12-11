@@ -63,7 +63,7 @@
 
   // ------------------------------------------------------------ estado
   const S = { region: "global", year: null, speed: 1 };
-  let cfg, charts, totals, rounds = [], replay = null, raceChart = null, growthChart = null;
+  let cfg, charts, totals, rounds = [], replay = null, raceChart = null, growthChart = null, extraChart = null;
   const short = (i) => cfg.songs[i].short;
   const cls = (i) => (i ? "b" : "a");
   const span = (i) => `<span class="${cls(i)}">${short(i)}</span>`;
@@ -529,6 +529,124 @@
     });
   }
 
+  // ------------------------------------------------------------ edição extra (a matéria que se escreve sozinha)
+  // compara o Natal ao vivo com quem vem ganhando. se a briga virar, a manchete vira junto.
+  const EXTRA = {
+    threat: [
+      "Segura a peruca: depois de {n} Natais seguidos de {C}, {L} tá {p} na frente. {d}",
+      "{L} chegou de jaqueta jeans querendo a coroa de {C}. {p} de vantagem no acumulado e eu tô passada. {d}",
+      "Alô, {C}? {n} dezembros mandando e agora {L} tá na frente por {p}. Ninguém tá tranquilo. {d}",
+    ],
+    hold: [
+      "{O} tá encostando, mas {C} não larga o osso: {p} de vantagem. {d}",
+      "{C} vai atrás do Natal número {n1} seguido e tá {p} na frente. {O} que lute. {d}",
+    ],
+  };
+  const signedMargin = (r) => (r.a && r.b ? (r.w ? -r.margin : r.margin) : null); // + = primeira diva
+
+  function renderExtra() {
+    const done = doneOf(rounds);
+    const live = rounds.find((r) => r.live && r.w != null);
+    const cur = rounds.find((r) => r.live);
+    const reg = cfg.regions[S.region].label;
+    const where = S.region === "br" ? "no Brasil" : "no mundo";
+    const C = done.length ? done.at(-1).w : null; // quem levou o último Natal fechado
+    let n = 0;
+    for (let k = done.length - 1; k >= 0 && done[k].w === C; k--) n++;
+
+    const title = $("#ex-title"), dek = $("#ex-dek"), quote = $("#ex-quote"), stats = $("#ex-stats"), fine = $("#ex-fine");
+    $("#ex-tag").textContent = cur ? `Edição extra · Natal ${cur.year}` : "Edição extra";
+    stats.innerHTML = ""; quote.textContent = ""; fine.textContent = "";
+
+    if (live && live.a && live.b) {
+      const L = live.w, rows = L ? live.rb : live.ra;
+      const lastDate = [...live.ra, ...live.rb].map((r) => r[0]).sort().at(-1);
+      const unit = live.wk ? "semana" : "dia";
+      let top = 0; // quantos registros seguidos a líder fechou em #1
+      for (let k = rows.length - 1; k >= 0 && rows[k][1] === 1; k--) top++;
+      const xmas = `${live.year}-12-25`;
+      const left = Math.round((new Date(xmas) - new Date(TODAY)) / 864e5);
+      const d = left > 1 ? `Faltam ${left} dias pro Natal.` : left === 1 ? "Amanhã é Natal!" : left === 0 ? "É HOJE." : "O placar fecha em 31/01.";
+      const o = { C: C == null ? "" : short(C), L: short(L), O: short(1 - L), p: pct(live.margin), n, n1: n + 1, d };
+      const tot = [live.a.total, live.b.total];
+
+      if (C != null && L !== C && n >= 2) {
+        title.innerHTML = `${span(L)} ameaça a <mark>coroa</mark> de ${span(C)}`;
+        dek.innerHTML = `${span(C)} venceu os últimos ${n} Natais ${where}. No Natal ${live.year}, ${span(L)} tá ${o.p} na frente: ${nf.format(tot[L])} x ${nf.format(tot[C])} streams no Top 200 até ${fmtD(lastDate)}.`
+          + (top >= 2 ? ` E fechou ${top} ${unit}s seguid${unit === "dia" ? "o" : "a"}s em #1.` : "");
+        quote.textContent = fill(pick(EXTRA.threat, `${S.region}${live.year}${lastDate}`), o);
+      } else if (C != null && L === C) {
+        title.innerHTML = `${span(C)} segura a <mark>coroa</mark> em ${live.year}`;
+        dek.innerHTML = `${span(C)} venceu os últimos ${n} Natais ${where} e tá ${o.p} na frente no Natal ${live.year}: ${nf.format(tot[L])} x ${nf.format(tot[1 - L])} streams no Top 200 até ${fmtD(lastDate)}.`;
+        quote.textContent = fill(pick(EXTRA.hold, `${S.region}${live.year}${lastDate}`), o);
+      } else {
+        title.innerHTML = `Natal ${live.year}: ${span(L)} na <mark>frente</mark>`;
+        dek.innerHTML = `${span(L)} tá ${o.p} na frente ${where}: ${nf.format(tot[L])} x ${nf.format(tot[1 - L])} streams no Top 200 até ${fmtD(lastDate)}.`;
+      }
+
+      const box = (label, a, b, f = (v) => v) =>
+        `<div class="ex-stat"><small>${label}</small><b><span class="a">${f(a)}</span><i>x</i><span class="b">${f(b)}</span></b></div>`;
+      stats.innerHTML = box("Placar parcial", tot[0], tot[1], (v) => nfc.format(v))
+        + box(`${unit === "dia" ? "Dias" : "Semanas"} em #1`, live.a.ones, live.b.ones)
+        + box(`${unit === "dia" ? "Dias" : "Semanas"} com mais streams`, live.duel[0], live.duel[1]);
+      fine.textContent = `Parcial até ${fmtD(lastDate, true)}, somando só ${unit === "dia" ? "os dias" : "as semanas"} em que cada música estava no Top 200 ${reg}. O Natal ${live.year} só fecha em 31/01/${live.year + 1}: até lá ninguém leva coroa.`;
+    } else if (live) {
+      title.innerHTML = `Natal ${live.year}: só ${span(live.w)} chegou na <mark>festa</mark>`;
+      dek.innerHTML = `${span(1 - live.w)} ainda não entrou no Top 200 ${reg} neste Natal. Se não entrar até 31/01, é W.O.`;
+    } else if (cur) {
+      title.innerHTML = `Natal ${cur.year}: as divas tão no <mark>camarim</mark>`;
+      dek.textContent = `Nenhuma das duas entrou no Top 200 ${reg} neste Natal ainda. Quando entrar, esta página acorda sozinha.`;
+    } else {
+      title.innerHTML = `A vantagem que <mark>derreteu</mark>`;
+      dek.textContent = "Fora de temporada. Enquanto o próximo Natal não chega, fica a retrospectiva.";
+    }
+
+    // gráfico: a vantagem de cada Natal, com o ao vivo marcado
+    const bars = rounds.filter((r) => signedMargin(r) != null);
+    const wins = C == null ? [] : done.filter((r) => r.w === C && r.kind !== "wo");
+    const best = wins.slice().sort((x, y) => y.margin - x.margin)[0];
+    const lastWin = wins.at(-1);
+    const sides = `pra cima = ${short(0)}, pra baixo = ${short(1)}`;
+    $("#ex-note").textContent = best && lastWin && best !== lastWin
+      ? `a vantagem de ${short(C)} já foi de ${pct(best.margin)} (${best.year}) e no último Natal foi ${pct(lastWin.margin)}. ${sides}`
+      : `vantagem de quem levou cada Natal, em %. ${sides}`;
+    if (extraChart) { extraChart.destroy(); extraChart = null; }
+    const chartBox = $("#ex-chart").parentElement;
+    chartBox.hidden = bars.length < 2;
+    if (bars.length < 2) {
+      $("#ex-note").textContent = `${reg}: quase todo Natal acabou em W.O. (uma das duas nem entrou no Top 200), então não tem vantagem pra comparar.`;
+      return;
+    }
+    const ink = css("--muted");
+    extraChart = new Chart($("#ex-chart"), {
+      type: "bar",
+      data: {
+        labels: bars.map((r) => (r.live ? `${r.year} (ao vivo)` : String(r.year))),
+        datasets: [{
+          data: bars.map((r) => +signedMargin(r).toFixed(1)),
+          backgroundColor: bars.map((r) => colorOf(r.w) + (r.live ? "80" : "")),
+          borderColor: bars.map((r) => colorOf(r.w)),
+          borderWidth: bars.map((r) => (r.live ? 3 : 0)),
+          borderRadius: 6, borderSkipped: false,
+        }],
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false, animation: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: {
+            title: (it) => `Natal ${it[0].label}`,
+            label: (it) => { const r = bars[it.dataIndex]; return `${short(r.w)} na frente por ${pct(r.margin)}${r.live ? " (parcial)" : ""}`; },
+          } },
+        },
+        scales: {
+          x: { ticks: { color: ink, maxRotation: 0, autoSkipPadding: 8 }, grid: { display: false } },
+          y: { ticks: { color: ink, callback: (v) => `${v > 0 ? "+" : ""}${v}%` }, grid: { color: (c) => (c.tick.value === 0 ? css("--ink") : "rgba(255, 31, 142, .12)") } },
+        },
+      },
+    });
+  }
+
   // ------------------------------------------------------------ rastro de brilho no mouse. 2009 nunca morreu.
   function sparkleTrail() {
     if (REDUCE || !matchMedia("(pointer: fine)").matches) return;
@@ -555,6 +673,7 @@
     renderTicker();
     renderRounds();
     renderXray();
+    renderExtra();
     buildReplay(false);
   }
 
