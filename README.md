@@ -17,6 +17,9 @@ Revista fictícia, números reais.
 ```
 index.html                 página
 assets/style.css           visual (tema claro)
+assets/materia.css         visual das matérias em página própria
+materias/                  matérias fixas (texto no HTML, indexável pelo Google)
+sitemap.xml                lista de páginas para o Google Search Console
 assets/app.js              filtros, gráficos (Chart.js) e cálculos
 config.json                músicas, IDs, cores e regiões
 scripts/update_data.py     coletor (só biblioteca padrão do Python)
@@ -39,6 +42,12 @@ tests/make_fixtures.py     gera HTML falso no formato do Kworb para testar
 5. **Primeira coleta:** aba Actions > "Coleta diária e publicação" > **Run workflow**. Em cerca de 1 minuto o site estará em `https://<seu-usuario>.github.io/<repositorio>/`.
 
 Depois disso, ele roda sozinho todo dia às 11:23 (horário de Brasília).
+
+## Nova matéria
+
+1. Copie `materias/last-christmas-6-semanas-billboard.html`, troque título, descrição, `canonical`, `og:*`, o JSON-LD e o texto.
+2. Gere a imagem de compartilhamento (1200x630) em `assets/social/`.
+3. Adicione a URL em `sitemap.xml` e uma chamada na seção `#plantao` do `index.html`.
 
 ## Rodar localmente
 
