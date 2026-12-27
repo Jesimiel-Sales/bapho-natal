@@ -20,6 +20,8 @@ assets/style.css           visual (tema claro)
 assets/materia.css         visual das matérias em página própria
 materias/                  matérias fixas (texto no HTML, indexável pelo Google)
 sitemap.xml                lista de páginas para o Google Search Console
+links/index.html           página de links para a bio do Instagram (grátis, no lugar do Linktree)
+assets/coroacao.css        visual de gala da matéria de resultado
 assets/app.js              filtros, gráficos (Chart.js) e cálculos
 config.json                músicas, IDs, cores e regiões
 scripts/update_data.py     coletor (só biblioteca padrão do Python)
@@ -48,6 +50,12 @@ Depois disso, ele roda sozinho todo dia às 11:23 (horário de Brasília).
 1. Copie `materias/last-christmas-6-semanas-billboard.html`, troque título, descrição, `canonical`, `og:*`, o JSON-LD e o texto.
 2. Gere a imagem de compartilhamento (1200x630) em `assets/social/`.
 3. Adicione a URL em `sitemap.xml` e uma chamada na seção `#plantao` do `index.html`.
+
+## Página de links da bio
+
+`links/index.html` é a página para pôr na bio do Instagram: https://jesimiel-sales.github.io/bapho-natal/links/
+
+Para adicionar um projeto, copie uma linha `<a class="lk" ...>`, troque o endereço e o texto. Ela fica no ar no próximo deploy.
 
 ## Rodar localmente
 
